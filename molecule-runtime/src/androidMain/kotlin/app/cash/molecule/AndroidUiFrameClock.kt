@@ -23,7 +23,21 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 
+/**
+ * A [MonotonicFrameClock] which uses a [Choreographer] to produce frames synchronized with
+ * the refresh rate of the device's display.
+ *
+ * [AndroidUiDispatcher.Main] pairs its dispatcher with an instance of this clock, so a molecule
+ * running on `Main` with [RecompositionMode.ContextClock] recomposes in lock step with the
+ * frame rate of the device without any additional wiring.
+ *
+ * When run on an [AndroidUiDispatcher] which wraps the same [choreographer], frame callbacks
+ * are posted after the dispatcher's greedy trampoline dispatch completes.
+ */
 public class AndroidUiFrameClock(
+  /**
+   * The [Choreographer] which delivers frame callbacks.
+   */
   private val choreographer: Choreographer,
 ) : MonotonicFrameClock {
   override suspend fun <R> withFrameNanos(

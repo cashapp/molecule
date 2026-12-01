@@ -20,6 +20,13 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
+/**
+ * A [MonotonicFrameClock] for Node.js environments which schedules each frame with
+ * `setImmediate`, i.e. it fires as soon as the current event loop turn completes.
+ *
+ * Frame times are guaranteed to be strictly increasing, even if the wall clock does not
+ * advance between frames.
+ */
 public object NodeJsFrameClock : MonotonicFrameClock {
   private var lastNanos: Long = 0L
 

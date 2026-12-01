@@ -17,6 +17,13 @@ package app.cash.molecule
 
 import androidx.compose.runtime.MonotonicFrameClock
 
+/**
+ * A [MonotonicFrameClock] which produces frames synchronized with the refresh rate of the
+ * device's display using the platform's display link: `CVDisplayLink` on macOS and
+ * `CADisplayLink` on iOS and tvOS.
+ *
+ * The display link only runs while someone is awaiting a frame, so no work is done while idle.
+ */
 public expect object DisplayLinkClock : MonotonicFrameClock {
   override suspend fun <R> withFrameNanos(onFrame: (frameTimeNanos: Long) -> R): R
 }

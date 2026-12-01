@@ -18,8 +18,10 @@
 package app.cash.molecule
 
 import androidx.compose.runtime.AbstractApplier
+import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Composition
+import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.ObserverHandle
 import androidx.compose.runtime.snapshots.Snapshot
@@ -52,6 +54,13 @@ public fun <T> moleculeFlow(mode: RecompositionMode, body: @Composable () -> T):
 /**
  * Create a [Flow] which will continually recompose `body` to produce a stream of [T] values
  * when collected.
+ *
+ * Recomposition requires a frame. With [RecompositionMode.ContextClock], the
+ * [MonotonicFrameClock] is taken from the coroutine context and it is the caller's
+ * responsibility to provide one, such as the clock built into Android's main
+ * `AndroidUiDispatcher` or a custom [BroadcastFrameClock]. With [RecompositionMode.Immediate],
+ * Molecule supplies its own clock so recomposition occurs as soon as the state changes. See
+ * [RecompositionMode] for details.
  */
 public fun <T> moleculeFlow(
   mode: RecompositionMode,
@@ -150,6 +159,14 @@ public fun <T> CoroutineScope.launchMolecule(
  * Launch a coroutine into this [CoroutineScope] which will continually recompose `body`
  * to produce a [StateFlow] stream of [T] values.
  *
+ * The first value is produced synchronously while this function is on the stack. Future values
+ * are produced when `body` is recomposed, which is driven by the frame behavior specified by
+ * [mode]. With [RecompositionMode.ContextClock], the [MonotonicFrameClock] is taken from the
+ * coroutine context and it is the caller's responsibility to provide one, such as the clock
+ * built into Android's main `AndroidUiDispatcher` or a custom [BroadcastFrameClock]. With
+ * [RecompositionMode.Immediate], Molecule supplies its own clock so recomposition occurs as
+ * soon as the state changes. See [RecompositionMode] for details.
+ *
  * The coroutine context is inherited from the [CoroutineScope].
  * Additional context elements can be specified with [context] argument.
  */
@@ -212,6 +229,13 @@ public fun <T> CoroutineScope.launchMolecule(
 /**
  * Launch a coroutine into this [CoroutineScope] which will continually recompose `body`
  * in the optional [context] to invoke [emitter] with each returned [T] value.
+ *
+ * Recomposition is driven by the frame behavior specified by [mode]. With
+ * [RecompositionMode.ContextClock], the [MonotonicFrameClock] is taken from the coroutine
+ * context and it is the caller's responsibility to provide one, such as the clock built into
+ * Android's main `AndroidUiDispatcher` or a custom [BroadcastFrameClock]. With
+ * [RecompositionMode.Immediate], Molecule supplies its own clock so recomposition occurs as
+ * soon as the state changes. See [RecompositionMode] for details.
  *
  * [launchMolecule]'s [emitter] is always free-running and will not respect backpressure.
  * Use [moleculeFlow] to create a backpressure-capable flow.

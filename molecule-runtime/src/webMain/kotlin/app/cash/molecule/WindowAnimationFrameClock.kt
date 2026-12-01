@@ -19,6 +19,10 @@ import androidx.compose.runtime.MonotonicFrameClock
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
+/**
+ * A [MonotonicFrameClock] for browsers which schedules each frame with
+ * `requestAnimationFrame`, i.e. frames are synchronized with the refresh rate of the display.
+ */
 public object WindowAnimationFrameClock : MonotonicFrameClock {
   override suspend fun <R> withFrameNanos(
     onFrame: (Long) -> R,
