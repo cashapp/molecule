@@ -181,7 +181,7 @@ Molecule itself can then be added like any other dependency:
 
 ```groovy
 dependencies {
-  implementation("app.cash.molecule:molecule-runtime:2.2.0")
+  implementation("app.cash.molecule:molecule-runtime:2.3.0")
 }
 ```
 

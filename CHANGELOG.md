@@ -1,7 +1,11 @@
 # Change Log
 
 ## [Unreleased]
-[Unreleased]: https://github.com/cashapp/molecule/compare/2.2.0...HEAD
+[Unreleased]: https://github.com/cashapp/molecule/compare/2.3.0...HEAD
+
+
+## [2.3.0] - 2026-12-02
+[2.3.0]: https://github.com/cashapp/molecule/releases/tag/2.3.0
 
 New:
 - Add `NodeJsFrameClock` for Kotlin/JS Node.js runtime.
@@ -12,7 +16,7 @@ Changed:
 Fixed:
 - Prevent lock inversion deadlock in active snapshot notification dispatch with immediate dispatchers.
 - Frame times on Linux and Windows no longer jump backwards once per second.
-- `launchMolecule` no longer throws "The composition is disposed" when its context is cancelled during startup. It now emits the initial value and then stops.
+- `launchMolecule` no longer throws "The composition is disposed" when its context is canceled during startup. It now emits the initial value and then stops.
 
 
 ## [2.2.0] - 2025-09-24
