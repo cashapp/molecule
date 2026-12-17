@@ -3,6 +3,9 @@
 ## [Unreleased]
 [Unreleased]: https://github.com/cashapp/molecule/compare/2.3.0...HEAD
 
+Fixed:
+- Prevent duplicate frame delivery when `moleculeFlow` resumes with a pending frame in `RecompositionMode.Immediate`.
+
 
 ## [2.3.0] - 2026-12-02
 [2.3.0]: https://github.com/cashapp/molecule/releases/tag/2.3.0
