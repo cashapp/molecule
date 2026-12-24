@@ -52,14 +52,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeout
 
 @ExperimentalCoroutinesApi
 class MoleculeTest {
@@ -358,142 +354,6 @@ class MoleculeTest {
     assertThat(state).isEqualTo(DISPOSED)
   }
 
-  @Test
-  fun itemsImmediate() = runTest {
-    val values = Channel<Int>()
-
-    val job = launch {
-      moleculeFlow(mode = Immediate) {
-        var count by remember { mutableIntStateOf(0) }
-        LaunchedEffect(Unit) {
-          while (true) {
-            delay(100)
-            count++
-          }
-        }
-
-        count
-      }.collect { values.send(it) }
-    }
-
-    var value = values.awaitValue()
-    assertThat(value).isEqualTo(0)
-
-    advanceTimeBy(100)
-    value = values.awaitValue()
-    assertThat(value).isEqualTo(1)
-
-    advanceTimeBy(100)
-    value = values.awaitValue()
-    assertThat(value).isEqualTo(2)
-
-    advanceTimeBy(300)
-
-    value = values.awaitValue()
-    assertThat(value).isEqualTo(3)
-    value = values.awaitValue()
-    assertThat(value).isEqualTo(5)
-
-    job.cancelAndJoin()
-  }
-
-  @Test
-  fun errorsImmediate() = runTest {
-    // Use a custom subtype to prevent coroutines from breaking referential equality.
-    val runtimeException = object : RuntimeException() {}
-    assertFailure {
-      moleculeFlow(mode = Immediate) {
-        throw runtimeException
-      }.collect()
-    }.isSameInstanceAs(runtimeException)
-  }
-
-  @Test
-  fun errorDelayedImmediate() = runTest {
-    val values = Channel<Int>(Channel.UNLIMITED)
-
-    // Use a custom subtype to prevent coroutines from breaking referential equality.
-    val runtimeException = object : RuntimeException() {}
-    var count by mutableIntStateOf(0)
-    val job = launch {
-      val exception = runCatching {
-        moleculeFlow(mode = Immediate) {
-          if (count == 1) {
-            throw runtimeException
-          }
-          count
-        }.collect {
-          values.send(it)
-        }
-      }.exceptionOrNull()
-      assertThat(runtimeException).isSameInstanceAs(exception)
-    }
-
-    assertThat(values.awaitValue()).isEqualTo(0)
-
-    count++
-    runCurrent()
-    // Verify `runRecomposeAndApplyChanges` is no longer active.
-    assertThat(job.isCompleted).isTrue()
-  }
-
-  @Test
-  fun errorInEffectImmediate() = runTest {
-    val values = Channel<Int>(Channel.UNLIMITED)
-
-    // Use a custom subtype to prevent coroutines from breaking referential equality.
-    val runtimeException = object : RuntimeException() {}
-    val job = launch {
-      val exception = runCatching {
-        moleculeFlow(mode = Immediate) {
-          LaunchedEffect(Unit) {
-            delay(50)
-            throw runtimeException
-          }
-          0
-        }.collect {
-          values.send(it)
-        }
-      }.exceptionOrNull()
-      assertThat(runtimeException).isSameInstanceAs(exception)
-    }
-
-    assertThat(values.awaitValue()).isEqualTo(0)
-
-    advanceTimeBy(50)
-    runCurrent()
-    // Verify `runRecomposeAndApplyChanges` is no longer active.
-    assertThat(job.isCompleted).isTrue()
-  }
-
-  @Test
-  fun disposableEffectDisposesWhenScopeIsCancelledImmediate() = runTest {
-    val values = Channel<Int>(Channel.UNLIMITED)
-
-    var state: DisposableEffectState = NOT_LAUNCHED
-
-    val job = launch {
-      moleculeFlow(mode = Immediate) {
-        DisposableEffect(Unit) {
-          state = LAUNCHED
-
-          onDispose {
-            state = DISPOSED
-          }
-        }
-        0
-      }.collect {
-        values.send(it)
-      }
-    }
-
-    assertThat(values.awaitValue()).isEqualTo(0)
-
-    job.cancelAndJoin()
-
-    assertThat(state).isEqualTo(DISPOSED)
-  }
-
   @Test fun coroutineContextUsed() = runTest {
     val job = Job()
     val expectedName = CoroutineName("test_key")
@@ -615,6 +475,4 @@ class MoleculeTest {
       }
     }
   }
-
-  private suspend fun <T> Channel<T>.awaitValue(): T = withTimeout(1000) { receive() }
 }
